@@ -33,9 +33,18 @@ class ServiceProvider extends LaravelServiceProvider implements DeferrableProvid
      */
     public function register()
     {
+        // 单次 RPC 超时（秒）：配置了 qf_share.timeout / connect_timeout 才生效，未配置保持 Guzzle 默认（不限制）
+        $transporterConfig = [];
+        if (config('qf_share.timeout') !== null && config('qf_share.timeout') !== '') {
+            $transporterConfig['timeout'] = (float) config('qf_share.timeout');
+        }
+        if (config('qf_share.connect_timeout') !== null && config('qf_share.connect_timeout') !== '') {
+            $transporterConfig['connect_timeout'] = (float) config('qf_share.connect_timeout');
+        }
+
         //注册协议
         ProtocolManager::register($protocol = 'jsonrpc-http', [
-            ProtocolManager::TRANSPORTER    => new GuzzleHttpTransporter(),
+            ProtocolManager::TRANSPORTER    => new GuzzleHttpTransporter('', 9501, $transporterConfig),
             ProtocolManager::PACKER         => new JsonEofPacker(),
             ProtocolManager::PATH_GENERATOR => new PathGenerator(),
             ProtocolManager::DATA_FORMATTER => new DataFormatter(),
@@ -232,6 +241,15 @@ class ServiceProvider extends LaravelServiceProvider implements DeferrableProvid
 		    ]);
 		    return $clientFactory->create($service = 'TingWuService', $protocol = 'jsonrpc-http');
 	    });
+
+        $this->app->singleton('McpAuditService', function ($app) use ($clientFactory) {
+            ServiceManager::register($service = 'McpAuditService', $protocol = 'jsonrpc-http', [
+                ServiceManager::NODES => [
+                    [$host = config('qf_share.node.host'), $port = config('qf_share.node.port_http')],
+                ],
+            ]);
+            return $clientFactory->create($service = 'McpAuditService', $protocol = 'jsonrpc-http');
+        });
     }
 
     /**
@@ -262,7 +280,8 @@ class ServiceProvider extends LaravelServiceProvider implements DeferrableProvid
             'CaptchaService',
             'Ip2regionService',
             'JuShuiTanService',
-            'TingWuService'
+            'TingWuService',
+            'McpAuditService'
         ];
     }
 
