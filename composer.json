@@ -52,7 +52,8 @@
                 "Ip2regionService": "ChiefGroup\\LaravelShare\\Ip2regionServiceFacade",
                 "JuShuiTanService": "ChiefGroup\\LaravelShare\\JuShuiTanServiceFacade",
                 "TingWuService": "ChiefGroup\\LaravelShare\\TingWuServiceFacade",
-                "McpAuditService": "ChiefGroup\\LaravelShare\\McpAuditServiceFacade"
+                "McpAuditService": "ChiefGroup\\LaravelShare\\McpAuditServiceFacade",
+                "ContentModerationService": "ChiefGroup\\LaravelShare\\ContentModerationServiceFacade"
             }
         },
         "hyperf": {

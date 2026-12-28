@@ -250,6 +250,17 @@ class ServiceProvider extends LaravelServiceProvider implements DeferrableProvid
             ]);
             return $clientFactory->create($service = 'McpAuditService', $protocol = 'jsonrpc-http');
         });
+
+        // 单条和批量审核共用同一个中台 RPC 客户端。
+        $this->app->singleton('ContentModerationService', function () use ($clientFactory) {
+            $service = 'ContentModerationService';
+            ServiceManager::register($service, 'jsonrpc-http', [
+                ServiceManager::NODES => [
+                    [config('qf_share.node.host'), config('qf_share.node.port_http')],
+                ],
+            ]);
+            return $clientFactory->create($service, 'jsonrpc-http');
+        });
     }
 
     /**
@@ -281,7 +292,8 @@ class ServiceProvider extends LaravelServiceProvider implements DeferrableProvid
             'Ip2regionService',
             'JuShuiTanService',
             'TingWuService',
-            'McpAuditService'
+            'McpAuditService',
+            'ContentModerationService',
         ];
     }
 

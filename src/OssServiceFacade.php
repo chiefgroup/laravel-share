@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static string playSignUrl(string $object, string $type = '540p', int $timeout = 3600)
  * @method static string|null asyncProcessObject(string $object, string $type = '')
  * @method static mixed buildPlaylist(string $srcObject, string $profile = '720p', array $params = [])
+ * @method static array recognizeQrCode(string|list<string> $object) 单张 OSS 图片返回码列表；批量最多 5 张，按输入顺序返回 codes、error、elapsed_ms
  * @method static array videoInfo(string $object)
  * @method static string[] listObjects(string $prefix, int $limit = 100, string $marker = '')
  * @method static bool putObjectContent(string $key, string $content, string $contentType = 'application/vnd.apple.mpegurl')
