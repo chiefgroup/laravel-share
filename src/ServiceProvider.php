@@ -33,6 +33,8 @@ class ServiceProvider extends LaravelServiceProvider implements DeferrableProvid
      */
     public function register()
     {
+        $this->mergeConfigFrom(__DIR__ . '/../config/qf_share.php', 'qf_share');
+
         // 单次 RPC 超时（秒）：配置了 qf_share.timeout / connect_timeout 才生效，未配置保持 Guzzle 默认（不限制）
         $transporterConfig = [];
         if (config('qf_share.timeout') !== null && config('qf_share.timeout') !== '') {
@@ -261,6 +263,15 @@ class ServiceProvider extends LaravelServiceProvider implements DeferrableProvid
             ]);
             return $clientFactory->create($service, 'jsonrpc-http');
         });
+
+        $this->app->singleton('McpIdempotencyService', function ($app) use ($clientFactory) {
+            ServiceManager::register($service = 'McpIdempotencyService', $protocol = 'jsonrpc-http', [
+                ServiceManager::NODES => [
+                    [$host = config('qf_share.node.host'), $port = config('qf_share.node.port_http')],
+                ],
+            ]);
+            return $clientFactory->create($service = 'McpIdempotencyService', $protocol = 'jsonrpc-http');
+        });
     }
 
     /**
@@ -294,6 +305,7 @@ class ServiceProvider extends LaravelServiceProvider implements DeferrableProvid
             'TingWuService',
             'McpAuditService',
             'ContentModerationService',
+            'McpIdempotencyService'
         ];
     }
 

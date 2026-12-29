@@ -12,6 +12,9 @@
     "require": {
         "hyperf/jet": "^0.4.0"
     },
+    "suggest": {
+        "laravel/mcp": "Required for MCP audit hook and write metadata (ChiefGroup\\LaravelShare\\McpAudit\\*)"
+    },
     "require-dev": {
         "guzzlehttp/guzzle": "^6.5 || ^7.5",
         "hyperf/composer-plugin": "^1.0",
@@ -28,7 +31,8 @@
     "extra": {
         "laravel": {
             "providers": [
-                "ChiefGroup\\LaravelShare\\ServiceProvider"
+                "ChiefGroup\\LaravelShare\\ServiceProvider",
+                "ChiefGroup\\LaravelShare\\McpServiceProvider"
             ],
             "aliases": {
                 "IdGenerator": "ChiefGroup\\LaravelShare\\IdGeneratorServiceFacade",
@@ -53,6 +57,8 @@
                 "JuShuiTanService": "ChiefGroup\\LaravelShare\\JuShuiTanServiceFacade",
                 "TingWuService": "ChiefGroup\\LaravelShare\\TingWuServiceFacade",
                 "McpAuditService": "ChiefGroup\\LaravelShare\\McpAuditServiceFacade",
+                "McpIdempotencyService": "ChiefGroup\\LaravelShare\\McpIdempotencyServiceFacade",
+                "McpAuditLogger": "ChiefGroup\\LaravelShare\\McpAuditLoggerFacade",
                 "ContentModerationService": "ChiefGroup\\LaravelShare\\ContentModerationServiceFacade"
             }
         },
