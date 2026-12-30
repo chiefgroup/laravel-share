@@ -25,7 +25,8 @@ use Throwable;
  *   ]);
  *
  * 未显式传入的 operator_*、tenant_id、ip、user_agent、mcp_client、project 自动从当前请求、
- * 登录用户与配置（qf_share.mcp_audit）补全；params/result 默认脱敏（可调用 sanitizeUsing 覆盖）。
+ * 登录用户与配置（project 直接取调用项目 config('app.name')）补全；
+ * params/result 默认脱敏（可调用 sanitizeUsing 覆盖）。
  * 审计写入失败只记 error 日志、返回 null，不阻断业务。
  */
 class McpAuditLogger
@@ -35,10 +36,6 @@ class McpAuditLogger
     public const STATUS_FAILED = 'failed';
 
     public const STATUS_PENDING = 'pending';
-
-    public const PROJECT_FEIQUE = 1;
-
-    public const PROJECT_QFPET = 2;
 
     /** @var Closure|null */
     private ?Closure $sanitizer = null;
@@ -171,16 +168,14 @@ class McpAuditLogger
     }
 
     /**
-     * 项目标识：1=飞雀 2=宠小皮，非法值回退飞雀，避免写入脏数据。
+     * 项目标识：直接取调用项目 config('app.name')，缺省 unknown。
      */
-    private function project(mixed $project): int
+    private function project(mixed $project): string
     {
-        $project = $project === null ? config('qf_share.mcp_audit.project', self::PROJECT_FEIQUE) : $project;
-        $project = is_numeric($project) ? (int) $project : self::PROJECT_FEIQUE;
+        $project = $project === null ? config('app.name', 'unknown') : $project;
+        $project = is_scalar($project) ? trim((string) $project) : '';
 
-        return in_array($project, [self::PROJECT_FEIQUE, self::PROJECT_QFPET], true)
-            ? $project
-            : self::PROJECT_FEIQUE;
+        return $project === '' ? 'unknown' : mb_substr($project, 0, 64);
     }
 
     private function operatorId(?Authenticatable $user): ?int

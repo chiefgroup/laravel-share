@@ -20,7 +20,7 @@
 
 完整接入步骤、职责边界、配置项与验收清单见 [docs/mcp-integration.md](docs/mcp-integration.md)。核心流程：
 
-1. 发布/同步 `config/qf_share.php`，按项目设置 `QF_SHARE_JSON_NODE_HOST`、`QF_SHARE_JSON_NODE_PORT_HTTP`；`MCP_AUDIT_PROJECT`（1=飞雀 2=宠小皮）与 `MCP_AUDIT_ENABLED` 有默认值，需要时再配。
+1. 发布/同步 `config/qf_share.php`，按项目设置 `QF_SHARE_JSON_NODE_HOST`、`QF_SHARE_JSON_NODE_PORT_HTTP`；`project` 自动取调用项目 `config('app.name')`（`APP_NAME`），`MCP_AUDIT_ENABLED` 有默认值，需要时再配。
 2. Server 一行接入（读、写工具调用统一自动审计，无需在工具里手工落库）：
 
 ```php
@@ -58,7 +58,7 @@ class StoreMemberFeedbackProcess extends Tool implements ProvidesAuditMetadata
 
 - `WriteGate`：写开关与禁用名单（默认关闭 fail-closed；开启后默认允许所有写工具，仅排除禁用名单）
 - `ToolRateLimiter`：按「工具 + 调用人」限流（默认 10 次/60 秒）
-- `IdempotencyStore` + `IdempotencyDecision` + `IdempotencyRecord`：经 qf-share `McpIdempotencyService` RPC 统一读写 group 库幂等表（默认 TTL 86400 秒 / processing 超时 300 秒；project 区分项目）
+- `IdempotencyStore` + `IdempotencyDecision` + `IdempotencyRecord`：经 qf-share `McpIdempotencyService` RPC 统一读写 group 库幂等表（默认 TTL 86400 秒 / processing 超时 300 秒；project 自动取调用项目 `config('app.name')`）
 - `mcp:prune-idempotency` 命令及每日 03:10 调度随包自动加载（仅安装了 `laravel/mcp` 的项目生效），内部调用 qf-share RPC 统一清理过期记录；幂等表迁移在 qf-share 仓库
 
 使用：

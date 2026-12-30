@@ -11,7 +11,7 @@ use Illuminate\Support\ServiceProvider;
 
 /**
  * MCP 审计与写操作治理服务提供者（非延迟加载）：
- * - 合并包默认 qf_share 配置（审计开关/project、写开关/限流/幂等）；
+ * - 合并包默认 qf_share 配置（审计开关、写开关/限流/幂等；project 取调用项目 app.name）；
  * - 注册 McpAuditLogger 单例；
  * - 为 MCP 项目注册幂等清理命令与调度（幂等表统一在 qf-share group 库）。
  */

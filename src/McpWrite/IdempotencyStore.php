@@ -228,14 +228,14 @@ final class IdempotencyStore
     }
 
     /**
-     * 项目标识：1=飞雀 2=宠小皮，与审计共用配置；非法值回退飞雀。
+     * 项目标识：直接取调用项目 config('app.name')，与审计保持一致；缺省 unknown。
      */
-    private static function project(): int
+    private static function project(): string
     {
-        $project = config('qf_share.mcp_audit.project', 1);
-        $project = is_numeric($project) ? (int) $project : 1;
+        $project = config('app.name', 'unknown');
+        $project = is_scalar($project) ? trim((string) $project) : '';
 
-        return in_array($project, [1, 2], true) ? $project : 1;
+        return $project === '' ? 'unknown' : mb_substr($project, 0, 64);
     }
 
     /**

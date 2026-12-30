@@ -58,7 +58,6 @@ return [
 | `QF_SHARE_JSON_NODE_HOST` | `127.0.0.1` | qf-share JSON-RPC 节点 |
 | `QF_SHARE_JSON_NODE_PORT_HTTP` | `9504` | qf-share jsonrpc-http 端口（MCP 审计使用） |
 | `QF_SHARE_JSON_NODE_PORT` | `9503` | 历史 JSON-RPC TCP 端口（兼容旧配置；一般无需配置） |
-| `MCP_AUDIT_PROJECT` | `1` | 可选：1=飞雀，2=宠小皮（审计与幂等共用） |
 | `MCP_WRITE_ENABLED` | `false` | 写操作总开关（fail-closed） |
 | `MCP_WRITE_DISABLED_TOOLS` | 空 | 可选：禁用写工具名单（逗号分隔；留空不限制，`*` 全部禁用） |
 
@@ -96,7 +95,7 @@ class PetServer extends Server
 - `idempotency_key` 从入参自动提取
 - 写工具成功响应自动回填本次调用的 `data.audit_id`（重放也会回填本次新审计 id）
 - `user_agent` 取请求 `User-Agent`；`mcp_client` 从 `_meta['io.modelcontextprotocol/clientInfo']` 与 initialize 的 `clientInfo` 解析并缓存，缺失退回 User-Agent
-- `project` 取 `config('qf_share.mcp_audit.project')`（`MCP_AUDIT_PROJECT`）
+- `project` 直接取调用项目 `config('app.name')`（即 `APP_NAME`），审计与幂等共用，无需单独配置
 - `params` / `result` 自动脱敏、截断后经 qf-share RPC 写入 `mcp_audit_logs`；写入失败只记 error 日志，不阻断业务
 - `trace_id` 优先取当前请求属性 `trace_id` / 请求头 `X-Trace-Id`，缺失自动生成
 

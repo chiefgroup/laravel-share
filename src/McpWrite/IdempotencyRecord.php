@@ -22,7 +22,7 @@ final readonly class IdempotencyRecord
      */
     public function __construct(
         public int $id,
-        public int $project,
+        public string $project,
         public string $status,
         public ?array $response = null,
         public ?string $updatedAt = null,
@@ -39,7 +39,7 @@ final readonly class IdempotencyRecord
     {
         return new self(
             id: (int) ($data['id'] ?? 0),
-            project: (int) ($data['project'] ?? 1),
+            project: isset($data['project']) && is_scalar($data['project']) ? (string) $data['project'] : '',
             status: (string) ($data['status'] ?? ''),
             response: isset($data['response']) && is_array($data['response']) ? $data['response'] : null,
             updatedAt: isset($data['updated_at']) && is_scalar($data['updated_at'])

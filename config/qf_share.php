@@ -16,8 +16,7 @@ return [
     'mcp_audit' => [
         // 工具调用审计开关（读、写工具统一经 AuditingCallTool 记录）
         'enabled' => filter_var(env('MCP_AUDIT_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
-        // 项目标识（审计与写幂等共用）：1=飞雀 2=宠小皮
-        'project' => (int) env('MCP_AUDIT_PROJECT', 1),
+        // project 直接取调用项目 config('app.name')（即 APP_NAME），无需单独配置；
         // 如需覆盖默认脱敏/截断参数，可在应用配置中追加 max_chars / max_items / max_depth / hide_fields / mask_fields，
         // 或调用 McpAuditLogger::sanitizeUsing() 注入自定义净化器
     ],
